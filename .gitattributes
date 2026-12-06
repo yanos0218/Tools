@@ -1,0 +1,2 @@
+# 줄바꿈을 LF로 고정함. Windows(core.autocrlf=true)에서 받아도 작업 폴더가 CRLF가 되지 않게 함(#82)
+* text=auto eol=lf
