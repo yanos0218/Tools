@@ -6,6 +6,10 @@
 
 ### Added
 
+- Release 첨부 확인 워크플로 [release-check.yml](.github/workflows/release-check.yml) 추가([.github/scripts/check_release_assets.py](.github/scripts/check_release_assets.py), #85)
+  - Release가 게시되면 `<도구>-X.Y.Z.tar.gz`와 `SHA256SUMS`가 있는지, 해시가 맞는지, 묶음 안 버전이 태그와 같은지 확인함.
+  - 첨부를 늦게 올린 경우를 위해 몇 번 다시 확인하고, 이미 게시된 Release는 Actions에서 태그를 넣어 수동 실행할 수 있음.
+
 - 저장소 루트에 [.gitattributes](.gitattributes) 추가(#82)
   - `* text=auto eol=lf`로 줄바꿈을 LF로 고정함. 윈도우(`core.autocrlf=true`)에서 받아도 작업 폴더가 CRLF가 되지 않음.
 - [docs/writing.md](docs/writing.md) 신설(#56)
