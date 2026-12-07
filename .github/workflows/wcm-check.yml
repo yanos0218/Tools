@@ -34,26 +34,27 @@ jobs:
         shell: powershell
         run: |
           $bytes = [IO.File]::ReadAllBytes('wcm-check/wcm-check.ps1')
-          Write-Host ('앞 3바이트: ' + (($bytes[0..2] | ForEach-Object { $_.ToString('X2') }) -join ' '))
+          Write-Host ('first 3 bytes: ' + (($bytes[0..2] | ForEach-Object { $_.ToString('X2') }) -join ' '))
           if (-not ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)) {
-            Write-Error 'wcm-check.ps1 에 UTF-8 BOM 이 없음'
+            Write-Error 'wcm-check.ps1 has no UTF-8 BOM'
             exit 1
           }
 
       - name: 구문 검사 (PowerShell 파서)
         shell: powershell
         run: |
+          Write-Host ('PowerShell ' + $PSVersionTable.PSVersion)
           $errors = $null
           $tokens = $null
           $ast = [Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'wcm-check/wcm-check.ps1'), [ref]$tokens, [ref]$errors)
           $funcs = @($ast.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] }, $true)).Count
-          Write-Host ('구문 오류 {0}건, 함수 {1}개' -f @($errors).Count, $funcs)
+          Write-Host ('parse errors: {0}, functions: {1}' -f @($errors).Count, $funcs)
           if (@($errors).Count -gt 0) {
             $errors | ForEach-Object { Write-Host ('{0}:{1} {2}' -f $_.Extent.File, $_.Extent.StartLineNumber, $_.Message) }
             exit 1
           }
           if ($funcs -eq 0) {
-            Write-Error '함수가 0개로 읽힘: 검사가 제대로 되지 않았음'
+            Write-Error 'functions=0: the parse check did not work'
             exit 1
           }
 
@@ -62,6 +63,6 @@ jobs:
         shell: powershell
         run: |
           $cmd = Get-Content 'wcm-check/wcm-check.cmd' -Raw
-          if ($cmd -notmatch 'wcm-check\.ps1') { Write-Error 'wcm-check.cmd 가 wcm-check.ps1 을 가리키지 않음'; exit 1 }
-          if (-not (Test-Path 'wcm-check/wcm-check.ps1')) { Write-Error 'wcm-check.ps1 이 없음'; exit 1 }
-          Write-Host '런처 참조 정상'
+          if ($cmd -notmatch 'wcm-check\.ps1') { Write-Error 'wcm-check.cmd does not point to wcm-check.ps1'; exit 1 }
+          if (-not (Test-Path 'wcm-check/wcm-check.ps1')) { Write-Error 'wcm-check.ps1 is missing'; exit 1 }
+          Write-Host 'launcher reference ok'
