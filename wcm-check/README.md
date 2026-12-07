@@ -1,4 +1,4 @@
-# WCM_Check
+# wcm-check
 
 Windows 11에서 Windows Connection Manager(`Wcmsvc`) 서비스가 시작되지 않을 때 원인을 진단하고 단계적으로 복구하는 대화형 스크립트임.
 
@@ -6,12 +6,12 @@ Windows 11에서 Windows Connection Manager(`Wcmsvc`) 서비스가 시작되지 
 
 관리자 권한이 필요함. 일반 권한으로 실행하면 UAC 창을 띄워 권한을 올림.
 
-- [WCM_Check.cmd](WCM_Check.cmd)를 더블클릭함.
-  - 같은 폴더의 [WCM_Check.ps1](WCM_Check.ps1)을 이번 실행에만 실행 정책을 우회해 실행함.
+- [wcm-check.cmd](wcm-check.cmd)를 더블클릭함.
+  - 같은 폴더의 [wcm-check.ps1](wcm-check.ps1)을 이번 실행에만 실행 정책을 우회해 실행함.
 - 직접 실행하려면 관리자 PowerShell에서 아래 명령을 씀.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WCM_Check.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\wcm-check.ps1
 ```
 
 - 요구 환경은 Windows 11, PowerShell 5.1 이상임.

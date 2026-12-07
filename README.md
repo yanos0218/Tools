@@ -7,7 +7,7 @@
 | 도구 | 분류 | 내용 | 대상 환경 | 버전 | 검증 |
 | --- | --- | --- | --- | --- | --- |
 | [vulnerability/](vulnerability/README.md) | 보안 | Linux 서버 보안 취약점 점검·조치·원복 스크립트 | Ubuntu 24.04, root | 7.0.6 | [vulnerability.yml](.github/workflows/vulnerability.yml) |
-| [WCM_Check/](WCM_Check/README.md) | 운영 | Windows Connection Manager(Wcmsvc) 서비스 진단·복구 스크립트 | Windows 11, 관리자 | 미릴리즈 | 없음(Windows 전용) |
+| [wcm-check/](wcm-check/README.md) | 운영 | Windows Connection Manager(Wcmsvc) 서비스 진단·복구 스크립트 | Windows 11, 관리자 | 미릴리즈 | 없음(Windows 전용) |
 
 새 도구는 이 표에 한 줄을 추가함. 절차는 [작업 흐름](docs/workflow.md#새-도구-추가-절차) 참고.
 
@@ -23,7 +23,7 @@
   - 음슴체, 목록 줄바꿈, 번호·링크, 자동 검사 범위
 - 도구별 문서는 각 도구 README의 문서 목록 참고
   - [vulnerability](vulnerability/README.md#문서)
-  - [WCM_Check](WCM_Check/README.md)
+  - [wcm-check](wcm-check/README.md)
 - [CHANGELOG.md](CHANGELOG.md)
   - 저장소 변경 이력
 - [CLAUDE.md](CLAUDE.md)
