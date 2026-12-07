@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TB
   root["Tools (저장소 루트)"]
-  root --> main["메인<br/>README · CHANGELOG · CLAUDE · docs/"]
+  root --> main["메인<br/>README · CLAUDE · docs/"]
   root --> gh[".github/<br/>workflows · dependabot"]
   root --> t1["vulnerability/<br/>도구 폴더(서브)"]
   root --> t2["다음 도구/<br/>도구 폴더(서브)"]
@@ -37,7 +37,6 @@ flowchart TB
 | 경로 | 역할 |
 | --- | --- |
 | [README.md](../README.md) | 입구. 도구 목록 표와 문서 링크 |
-| [CHANGELOG.md](../CHANGELOG.md) | 저장소 수준 변경 이력(구조·CI·표준). 도구 변경은 도구의 CHANGELOG |
 | [CLAUDE.md](../CLAUDE.md) | Claude Code 작업 규칙 |
 | [docs/](.) | 저장소 공통 문서(메인) |
 | [.github/workflows/](../.github/workflows) | 워크플로. 공통은 `docs.yml`, 도구별은 `<도구>.yml` |
@@ -51,7 +50,7 @@ flowchart TB
 | 파일 | 필수 여부 | 내용 |
 | --- | --- | --- |
 | `README.md` | 필수 | 입구. 120줄 이하. 무엇인지, 빠른 시작, 상세 문서 링크 |
-| `CHANGELOG.md` | 필수 | 도구별 버전 이력 |
+| `CHANGELOG.md` | 필수 | 도구별 버전 이력. 저장소에는 루트 CHANGELOG가 없고 변경 이력은 여기에만 둠([기록 기준](workflow.md#변경-이력-기록-기준)) |
 | `docs/` | README가 120줄을 넘으면 필수 | 주제별 상세 문서와 다이어그램(mermaid) |
 | `tests/` | 실행 코드가 있으면 필수 | 회귀 테스트. 도구 워크플로가 실행함 |
 | `conf/` | 설정 파일이 있으면 | 비밀 값은 비워 두고 커밋함 |

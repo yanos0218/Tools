@@ -94,4 +94,4 @@ Windows 단말에서 나가는 TCP 연결 시도를 실시간으로 지켜보고
 
 ## 변경 이력
 
-[CHANGELOG.md](CHANGELOG.md) 참고.
+[CHANGELOG.md](CHANGELOG.md) 참고. 스크립트 동작·옵션 변경과 이 도구 전용 워크플로 변경, 저장소 공통 변경 중 이 도구에 영향이 보이는 것만 적음.

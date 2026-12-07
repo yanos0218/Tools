@@ -19,14 +19,12 @@
 - [저장소 구조](docs/structure.md)
   - 구조도, 메인·서브 구분, 도구 폴더 규약, 이름 규칙
 - [작업 흐름](docs/workflow.md)
-  - 변경 흐름, CI 구조, 로컬 검사, 새 도구 추가 절차
+  - 변경 흐름, CI 구조, 로컬 검사, 새 도구 추가 절차, 변경 이력 기록 기준
 - [문서 작성 규칙](docs/writing.md)
   - 음슴체, 목록 줄바꿈, 번호·링크, 자동 검사 범위
 - 도구별 문서는 각 도구 README의 문서 목록 참고
   - [vulnerability](vulnerability/README.md#문서)
   - [wcm-check](wcm-check/README.md)
-- [CHANGELOG.md](CHANGELOG.md)
-  - 저장소 변경 이력
 - [CLAUDE.md](CLAUDE.md)
   - Claude Code 작업 규칙
 

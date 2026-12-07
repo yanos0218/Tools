@@ -6,8 +6,7 @@
 
 1. [README.md](README.md) (도구 목록)
 2. [docs/structure.md](docs/structure.md), [docs/workflow.md](docs/workflow.md), [docs/writing.md](docs/writing.md)
-3. [CHANGELOG.md](CHANGELOG.md)
-4. 작업할 도구 폴더의 README와 `docs/` (예: [vulnerability/README.md](vulnerability/README.md), [vulnerability/docs/](vulnerability/docs/usage.md))
+3. 작업할 도구 폴더의 README와 CHANGELOG, 그리고 `docs/` (예: [vulnerability/README.md](vulnerability/README.md), [vulnerability/docs/](vulnerability/docs/usage.md))
 
 ## 검증
 
@@ -27,7 +26,7 @@
 - 도구마다 폴더 하나와 도구 이름의 워크플로 하나를 쓴다. 규약은 [docs/structure.md](docs/structure.md)를 따른다.
 - 새 도구는 [docs/workflow.md](docs/workflow.md)의 "새 도구 추가 절차"대로 만든다. 루트 README 도구 목록에 한 줄을 추가하는 것을 빠뜨리지 않는다.
 - 도구 내용은 그 폴더(서브)에, 둘 이상의 도구에 공통인 내용만 루트 README와 `docs/`(메인)에 둔다. 서브 내용을 메인에 복사하지 않고 링크한다.
-- 도구를 고치면 같은 커밋에서 그 폴더의 CHANGELOG와 README를 갱신한다. 저장소 구조·CI가 바뀌면 루트 [CHANGELOG.md](CHANGELOG.md)도 갱신한다.
+- 도구를 고치면 같은 커밋에서 그 폴더의 CHANGELOG와 README를 갱신한다. 변경 이력은 도구 CHANGELOG에만 두고 루트 CHANGELOG는 없다(2026-12-07, #98). 무엇을 어느 도구에 적는지는 [docs/workflow.md](docs/workflow.md#변경-이력-기록-기준)를 따른다.
 - 도구 폴더 이름이나 워크플로 이름을 바꾸면 `**/*.md`와 `.github/`에서 옛 이름을 grep해 같은 커밋에서 고친다.
 - vulnerability 항목(`items/U-xx.sh`)을 새로 만들거나 판정·조치를 바꿀 때는 가이드의 해당 항목 판단 기준·조치 방법 원문과 직접 대조하고, 다른 점은 같은 커밋에서 [vulnerability/docs/items.md](vulnerability/docs/items.md) 해당 행에 "자체 기준" 또는 "가이드와 다름"으로 적는다. 서브에이전트가 요약한 가이드 내용은 근거로 쓰지 않는다. 2026-11-16 #15에서 요약만 믿고 U-02 서술이 틀렸다. 가이드 원문 파일(PDF)과 그 전체 변환본은 저장소에 커밋하지 않는다(저작물, 개정 있음). 판단 기준·조치 방법만 발췌한 [vulnerability/docs/kisa-guide/2026.md](vulnerability/docs/kisa-guide/2026.md)는 둔다(2026-11-23, #63). 발췌는 판단 기준(양호·취약)과 조치 방법에 한정하고 점검 및 조치 사례(Step)·개요·보안 위협은 넣지 않는다. 개정판은 `<연도>.md`를 새로 만들어 나란히 두고 옛 연도 파일은 고치지 않는다. 발췌에 없는 Step 사례가 필요하면 원문 PDF를 직접 변환해 읽는다(저장소 밖).
 - vulnerability 항목은 가이드가 요구하는 점검·조치만 구현한다. 가이드의 판단 기준·조치 방법을 확인하거나 적용하는 데 꼭 필요한 것 외에는 더하지 않는다(포트 검사, 가이드에 없는 서비스·유닛 이름, 접속 보호용 사전 확인 등). 불가피한 해석은 [vulnerability/docs/items.md](vulnerability/docs/items.md)에 "자체 기준" 또는 "해석"으로 적는다. 2026-11-16 사용자 지시.

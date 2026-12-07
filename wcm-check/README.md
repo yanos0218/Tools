@@ -99,4 +99,4 @@ Release에는 `wcm-check-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `wcm
 
 ## 변경 이력
 
-[CHANGELOG.md](CHANGELOG.md) 참고.
+[CHANGELOG.md](CHANGELOG.md) 참고. 스크립트 동작·메뉴 변경과 이 도구 전용 워크플로 변경, 저장소 공통 변경 중 이 도구에 영향이 보이는 것만 적음.

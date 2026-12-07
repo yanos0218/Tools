@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 # (CHANGELOG 경로, 태그 패턴)
-TARGETS = [("vulnerability/CHANGELOG.md", "vulnerability-v*")]
+TARGETS = [("vulnerability/CHANGELOG.md", "vulnerability-v*"), ("wcm-check/CHANGELOG.md", "wcm-check-v*")]
 
 
 def git(*args):
