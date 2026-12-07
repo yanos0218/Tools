@@ -87,6 +87,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\wcm-check.ps1
   - 정상 PC에서는 복구 1단계에서 끝나므로 2단계(의존 목록 복원)와 3단계(DISM/SFC)가 실제로 돌았는지는 알 수 없음.
   - 서비스가 중지·사용 안 함이거나 의존 목록이 바뀐 PC에서의 동작도 확인된 바 없음.
 
+## 릴리즈 묶음
+
+Release에는 `wcm-check-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `wcm-check` 폴더 하나가 들어 있고 [wcm-check.ps1](wcm-check.ps1), [wcm-check.cmd](wcm-check.cmd), README, CHANGELOG가 있음.
+
+- 받아 쓰기
+  - zip을 풀어 `wcm-check.cmd`를 더블클릭함. 두 파일이 같은 폴더에 있어야 함.
+- 묶음 만들기
+  - 런처 `wcm-check.cmd`는 윈도우 줄바꿈(CRLF)으로 바꿔 넣음. 저장소의 파일은 LF로 고정돼 있음.
+  - `SHA256SUMS`는 `sha256sum` 형식(`<해시>  <파일명>`)으로 씀.
+
 ## 변경 이력
 
 [CHANGELOG.md](CHANGELOG.md) 참고.
