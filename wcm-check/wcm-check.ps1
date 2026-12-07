@@ -12,7 +12,7 @@
                -> 해결 안 되면 2단계 Wcmsvc 의존 목록 복원 (Y/N)
                -> 해결 안 되면 3단계 DISM/SFC (Y/N)
                복구 후 "복구 전/후 비교" 와 "재진단" 결과를 보여줍니다.
-    3) 백업 복원 : 가장 최근 백업(.reg) 세트를 한 번에 복원
+    3) 백업 복원 : 백업(.reg) 세트를 골라(기본 최신) 한 번에 복원
     0) 종료
   판정은 '문제'(복구 필요)와 '참고'(정상일 수도 있음)로 구분합니다. 재부팅 대기 상태를 점검하고,
   복구 전/후에 재부팅 여부를 묻습니다 (Y/N).
@@ -21,7 +21,7 @@
   복구 전에 '변경 예정 목록'을 보여주고, 진단에는 이벤트 기반 '원인 후보 요약'이 포함됩니다.
 
   로그 파일은 만들지 않습니다. (복구 시 레지스트리 .reg 백업만 생성)
-  백업 위치: %TEMP%\WcmRepair. 실행할 때마다 가장 최근 백업 세트만 남기고 나머지는 자동 삭제.
+  백업 위치: %TEMP%\WcmRepair. 실행할 때마다 최근 3개 세트와 가장 처음 세트만 남기고 나머지는 자동 삭제.
 
 #>
 [CmdletBinding()]
@@ -601,8 +601,11 @@ function Get-WorkDir {
     return $dir
 }
 
+$BackupKeepNewest = 3   # 최근 세트를 몇 개 남길지 (가장 처음 세트는 별도로 항상 남김)
+
 function Remove-OldBackupSets([string]$Dir) {
-    # 이 스크립트가 만든 백업(이름_yyyyMMdd_HHmmss.reg) 중 가장 최근 세트만 남기고 삭제
+    # 이 스크립트가 만든 백업(이름_yyyyMMdd_HHmmss.reg) 중 '최근 N개 + 가장 처음 1개' 세트만 남기고 삭제
+    # 가장 처음 세트 = 이 스크립트가 처음 복구하기 전의 상태. 복구를 여러 번 해도 처음 상태로 돌아갈 수 있게 보존한다.
     if (-not (Test-Path -LiteralPath $Dir)) { return }
     $items = @()
     foreach ($f in @(Get-ChildItem -LiteralPath $Dir -Filter '*.reg' -File -ErrorAction SilentlyContinue)) {
@@ -611,9 +614,10 @@ function Remove-OldBackupSets([string]$Dir) {
         }
     }
     if ($items.Count -eq 0) { return }
-    $latest = ($items | Sort-Object Stamp | Select-Object -Last 1).Stamp
+    $stamps = @($items | ForEach-Object { $_.Stamp } | Sort-Object -Unique)
+    $keep = @($stamps | Select-Object -Last $BackupKeepNewest) + @($stamps[0])
     foreach ($it in $items) {
-        if ($it.Stamp -ne $latest) {
+        if ($keep -notcontains $it.Stamp) {
             Remove-Item -LiteralPath $it.File.FullName -Force -ErrorAction SilentlyContinue
         }
     }
@@ -631,7 +635,7 @@ function Backup-ServiceKeys([string]$Dir, [string]$Stamp) {
         else { Write-Warn ('백업 실패: ' + $t.Name) }
     }
     Remove-OldBackupSets -Dir $Dir
-    Write-Info '이전 백업 세트는 삭제하고 이번 세트만 남겼습니다. (복원: 메뉴 3번)'
+    Write-Info ('백업은 최근 {0}개 세트와 가장 처음 세트를 남기고 나머지는 삭제합니다. (복원: 메뉴 3번)' -f $BackupKeepNewest)
 }
 
 function Get-BackupSets {
@@ -651,7 +655,7 @@ function Show-Menu {
     Write-Section 'WCM 진단/복구 메뉴'
     Write-Host '  1) 진단  (이상이 있으면 복구 여부를 물어봄)'
     Write-Host '  2) 복구  (서비스 설정부터 단계적으로 시도)'
-    Write-Host '  3) 백업 복원  (가장 최근 백업)'
+    Write-Host '  3) 백업 복원  (백업 세트를 골라 복원)'
     Write-Host '  0) 종료'
     while ($true) {
         try { $c = Read-Host '번호를 선택하세요' } catch { return '0' }
@@ -675,6 +679,25 @@ function Invoke-Restore([bool]$IsAdmin) {
     }
     $ids = @($sets.Keys | Sort-Object)
     $stamp = [string]$ids[-1]
+    if ($ids.Count -gt 1) {
+        # 세트가 여럿이면 목록을 보여주고 고르게 한다. 입력이 없으면 최신 세트.
+        Write-Host '  백업 세트 (번호가 클수록 최근):'
+        for ($i = 0; $i -lt $ids.Count; $i++) {
+            $tag = ''
+            if ($i -eq 0) { $tag = ' (가장 처음)' } elseif ($i -eq $ids.Count - 1) { $tag = ' (최신)' }
+            Write-Host ('   {0}) {1}{2}  파일 {3}개' -f ($i + 1), $ids[$i], $tag, @($sets[$ids[$i]]).Count)
+        }
+        $picked = $false
+        while (-not $picked) {
+            try { $ans = Read-Host ('복원할 세트 번호를 입력하세요 (Enter = 최신, 0 = 취소)') } catch { $ans = '0' }
+            if ($null -eq $ans) { $ans = '0' }
+            $ans = $ans.Trim()
+            if ($ans -eq '') { $picked = $true }
+            elseif ($ans -eq '0') { Write-Info '복원을 취소했습니다. 변경된 것은 없습니다.'; return 0 }
+            elseif ($ans -match '^\d+$' -and [int]$ans -ge 1 -and [int]$ans -le $ids.Count) { $stamp = [string]$ids[[int]$ans - 1]; $picked = $true }
+            else { Write-Host ('0 ~ {0} 중에서 선택하세요.' -f $ids.Count) -ForegroundColor Yellow }
+        }
+    }
     Write-Info ('복원 대상 세트: ' + $stamp)
     $files = @($sets[$stamp] | Sort-Object Name)
     foreach ($f in $files) { Write-Host ('  ' + $f.FullName) }
@@ -735,7 +758,7 @@ function Show-RepairPlan {
     if ($n -eq 0) {
         Write-Info '시작 유형 변경이나 서비스 시작 대상이 없습니다. (이미 모두 정상 실행 중)'
     } else {
-        Write-Host '  - 변경 전에 레지스트리 백업(.reg)을 만듭니다. (이전 백업 세트는 삭제됨)'
+        Write-Host '  - 변경 전에 레지스트리 백업(.reg)을 만듭니다. (백업은 최근 3개와 가장 처음 세트만 남음)'
     }
     Write-Info '1단계로 Wcmsvc 가 정상 실행되면 거기서 끝납니다. 2단계(의존 목록), 3단계(DISM/SFC)는 필요할 때 따로 묻습니다.'
 }
@@ -1151,7 +1174,7 @@ function Invoke-Main {
         }
     }
 
-    # --- 실행할 때마다 가장 최근 백업 세트만 남김
+    # --- 실행할 때마다 최근 N개와 가장 처음 백업 세트만 남김
     Remove-OldBackupSets -Dir (Get-BackupDirPath)
 
     # --- 메뉴 반복: 작업이 끝나면 Enter 로 메뉴로 돌아감 (0 = 종료)
