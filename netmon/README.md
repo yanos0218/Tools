@@ -93,6 +93,25 @@ Windows 단말에서 나가는 TCP 연결 시도를 실시간으로 지켜보고
 - 2026-12-07 `netmon.cmd -Help` 실행으로 도움말 출력 확인
 - 실제 모니터링, `-FirewallAudit`, `-Pktmon` 동작은 미검증임.
 
+## 릴리즈 묶음
+
+Release에는 `netmon-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `netmon` 폴더 하나가 들어 있고 [netmon.ps1](netmon.ps1), [netmon.cmd](netmon.cmd), README, CHANGELOG가 있음. 아직 릴리즈된 적은 없음(#103).
+
+- 받아 쓰기
+  - zip을 풀어 `netmon.cmd`를 더블클릭하거나 터미널에서 실행함. 두 파일이 같은 폴더에 있어야 함.
+- 묶음 만들기
+  - 런처 `netmon.cmd`는 윈도우 줄바꿈(CRLF)이어야 함. 루트 `.gitattributes`가 `.cmd`를 CRLF로 내려받게 하므로 묶기 전에 CRLF인지 확인함.
+  - `SHA256SUMS`는 `sha256sum` 형식(`<해시>  <파일명>`)으로 씀.
+  - Release를 게시하면 release-check가 zip·`SHA256SUMS`의 존재와 해시, zip 안 [netmon.ps1](netmon.ps1)의 `$ScriptVersion`이 태그와 같은지 확인함(#103).
+    - 검사가 `$ScriptVersion = '<버전>'` 한 줄을 읽으므로 이 형식을 유지함. 값은 도움말과 시작 화면에도 표시됨.
+  - zip 항목 이름의 구분자는 `/`여야 함(zip 규격, #102).
+  - zip 만들기(저장소 루트의 PowerShell에서, 윈도우 기본 `tar.exe` 사용)
+    - `tar.exe -a -c -f netmon-<버전>.zip netmon`
+    - `Compress-Archive`와 .NET `ZipFile.CreateFromDirectory`(PowerShell 5.1)는 `\`로 저장하므로 쓰지 않음.
+  - zip 항목 이름 확인(만든 뒤 PowerShell에서). 모두 `netmon/`으로 시작해야 하고 `\`가 있으면 안 됨.
+    - `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::OpenRead((Resolve-Path 'netmon-<버전>.zip')).Entries.FullName`
+    - `tar.exe -tf`는 `\`도 `/`로 바꿔 보여 줘서 구분자 확인에는 쓸 수 없음.
+
 ## 변경 이력
 
 [CHANGELOG.md](CHANGELOG.md) 참고. 스크립트 동작·옵션 변경과 이 도구 전용 워크플로 변경, 저장소 공통 변경 중 이 도구에 영향이 보이는 것만 적음.

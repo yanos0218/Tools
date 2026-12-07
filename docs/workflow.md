@@ -23,7 +23,7 @@ flowchart LR
 | [docs.yml](../.github/workflows/docs.yml) | `**/*.md`, `.markdownlint.jsonc` 변경 | 저장소 전체 markdownlint, 상대 링크 검사, 릴리즈된 CHANGELOG 섹션 불변 검사(최상위 도구 폴더의 `CHANGELOG.md`를 자동으로 찾고 태그 `<폴더>-v*`와 비교, #101) |
 | [wcm-check.yml](../.github/workflows/wcm-check.yml) | `wcm-check/**` 변경(`.md`는 제외) | PowerShell 구문 검사, UTF-8 BOM 검사, 런처 참조 검사. 러너는 `windows-latest`.<br>서비스를 고치는 실제 동작은 시험하지 않음 |
 | [netmon.yml](../.github/workflows/netmon.yml) | `netmon/**` 변경(`.md`는 제외) | PowerShell 구문 검사, UTF-8 BOM 검사, 런처 참조 검사. 러너는 `windows-latest`.<br>실제 모니터링과 진단 옵션(방화벽 감사·pktmon)은 시험하지 않음 |
-| [release-check.yml](../.github/workflows/release-check.yml) | Release 게시(`published`), 수동 실행 | 배포 묶음(tar.gz 또는 zip)·`SHA256SUMS` 첨부 여부, 해시, 묶음 안 버전이 태그와 같은지(`check_release_assets.py`, #85). 등록된 도구는 vulnerability, wcm-check.<br>첨부를 나중에 올렸거나 이미 게시된 Release는 Actions에서 태그를 넣어 수동 실행 |
+| [release-check.yml](../.github/workflows/release-check.yml) | Release 게시(`published`), 수동 실행 | 배포 묶음(tar.gz 또는 zip)·`SHA256SUMS` 첨부 여부, 해시, 묶음 안 버전이 태그와 같은지(`check_release_assets.py`, #85). 등록된 도구는 vulnerability, wcm-check, netmon.<br>첨부를 나중에 올렸거나 이미 게시된 Release는 Actions에서 태그를 넣어 수동 실행 |
 | [vulnerability.yml](../.github/workflows/vulnerability.yml) | `vulnerability/**` 변경(`.md`는 제외하되 회귀 테스트가 읽는 `vulnerability/docs/items.md`는 포함) | 문법·정적 분석·회귀 테스트와 실제 서버 환경 시험(회귀 테스트·왕복·항목별 독립 검증·SNMP, 4개 작업이 동시에 돎).<br>내용은 [운영 참고](../vulnerability/docs/operations.md#운영-참고) 참고 |
 
 - 러너는 대상 환경과 맞춤. vulnerability는 `ubuntu-24.04`(대상 서버와 같은 환경), wcm-check와 netmon은 `windows-latest`.
@@ -92,5 +92,5 @@ flowchart LR
 | Release 제목 | `[<도구>] vX.Y.Z - 한국어 제목` (예: `[vulnerability] v2.0.0 - 구조 개편과 항목별 독립 시험`).<br>태그와 달리 도구 이름을 대괄호로 앞에 두어 목록에서 도구가 먼저 보이게 함.<br>한국어 제목은 이번 릴리즈의 핵심 변화를 명사구로 25자 안팎으로 쓰고, 도구 이름·버전 반복과 괄호 부제는 쓰지 않음 |
 | Release 노트 | 한국어 음슴체 |
 | 첨부 | 배포 묶음(도구마다 tar.gz 또는 zip)과 SHA256SUMS |
-| 첨부 확인 | Release가 게시되면 release-check 워크플로가 첨부·해시·묶음 안 버전을 확인함(사후 감지, #85).<br>`check_release_assets.py`의 `TOOLS`에 등록된 도구(vulnerability, wcm-check)만 검사하고, 등록되지 않은 도구의 태그는 검사 없이 경고(`::warning::`)로 알림(#99). 새 도구는 첫 릴리즈 전에 `TOOLS`에 한 줄을 추가함.<br>실패하면 첨부를 올린 뒤 Actions의 release-check에서 태그를 넣어 다시 실행함 |
+| 첨부 확인 | Release가 게시되면 release-check 워크플로가 첨부·해시·묶음 안 버전을 확인함(사후 감지, #85).<br>`check_release_assets.py`의 `TOOLS`에 등록된 도구(vulnerability, wcm-check, netmon)만 검사하고, 등록되지 않은 도구의 태그는 검사 없이 경고(`::warning::`)로 알림(#99). 새 도구는 첫 릴리즈 전에 `TOOLS`에 한 줄을 추가함.<br>실패하면 첨부를 올린 뒤 Actions의 release-check에서 태그를 넣어 다시 실행함 |
 | 확인 | 태그 push와 Release 생성은 사용자 확인 뒤에 함 |

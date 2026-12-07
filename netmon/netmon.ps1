@@ -93,12 +93,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# 이 스크립트의 버전. 릴리즈 때 CHANGELOG.md 의 버전과 함께 고친다. 도움말과 시작 화면에 표시된다.
+$ScriptVersion = '0.1.0'
+
 # ============================================================
 #  도움말
 # ============================================================
 function Show-Usage {
     $text = @'
-netmon.ps1 - TCP 연결 시도 실시간 모니터링 (오프라인 동작)
+netmon.ps1 v__VER__ - TCP 연결 시도 실시간 모니터링 (오프라인 동작)
 
 사용법
   .\netmon.ps1 [옵션]
@@ -147,6 +150,7 @@ netmon.ps1 - TCP 연결 시도 실시간 모니터링 (오프라인 동작)
   .\netmon.ps1 -RemoteAddress 10.10.1.* -DurationSec 600
   .\netmon.ps1 -FirewallAudit -Pktmon          (관리자 PowerShell)
 '@
+    $text = $text.Replace('__VER__', $ScriptVersion)
     foreach ($line in ($text -split "`r?`n")) {
         if ($line -and $line -notmatch '^\s') { Write-Host $line -ForegroundColor Cyan }
         else { Write-Host $line }
@@ -1357,7 +1361,7 @@ try {
     Invoke-Recovery
 
     Write-Host '================================================================' -ForegroundColor White
-    Write-Host ' 네트워크 연결 시도 실시간 모니터링 (TCP)' -ForegroundColor White
+    Write-Host (' 네트워크 연결 시도 실시간 모니터링 (TCP)  v' + $ScriptVersion) -ForegroundColor White
     Write-Host '================================================================' -ForegroundColor White
     Write-Host (' 로그 파일   : {0}' -f $OutputPath)
     Write-Host (' 조회 주기   : {0}ms   타임아웃 판정: SYN_SENT {1}초 이상' -f $IntervalMs, $TimeoutThresholdSec)

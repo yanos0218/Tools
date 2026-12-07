@@ -26,6 +26,7 @@ from pathlib import Path
 TOOLS = {
     "vulnerability": ("tar.gz", "vulnerability/vuln_hardening.sh", r'^SCRIPT_VERSION="([^ "]+)'),
     "wcm-check": ("zip", "wcm-check/wcm-check.ps1", r"^\$ScriptVersion\s*=\s*'([^']+)'"),
+    "netmon": ("zip", "netmon/netmon.ps1", r"^\$ScriptVersion\s*=\s*'([^']+)'"),
 }
 TAG_RE = re.compile(r"^(?P<tool>[a-z0-9-]+)-v(?P<ver>\d+\.\d+\.\d+)$")
 
