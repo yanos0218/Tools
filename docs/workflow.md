@@ -20,7 +20,7 @@ flowchart LR
 
 | 워크플로 | 실행 조건(경로) | 검사 내용 |
 | --- | --- | --- |
-| [docs.yml](../.github/workflows/docs.yml) | `**/*.md`, `.markdownlint.jsonc` 변경 | 저장소 전체 markdownlint, 상대 링크 검사, 릴리즈된 CHANGELOG 섹션 불변 검사 |
+| [docs.yml](../.github/workflows/docs.yml) | `**/*.md`, `.markdownlint.jsonc` 변경 | 저장소 전체 markdownlint, 상대 링크 검사, 릴리즈된 CHANGELOG 섹션 불변 검사(최상위 도구 폴더의 `CHANGELOG.md`를 자동으로 찾고 태그 `<폴더>-v*`와 비교, #101) |
 | [wcm-check.yml](../.github/workflows/wcm-check.yml) | `wcm-check/**` 변경(`.md`는 제외) | PowerShell 구문 검사, UTF-8 BOM 검사, 런처 참조 검사. 러너는 `windows-latest`.<br>서비스를 고치는 실제 동작은 시험하지 않음 |
 | [release-check.yml](../.github/workflows/release-check.yml) | Release 게시(`published`), 수동 실행 | 배포 묶음(tar.gz 또는 zip)·`SHA256SUMS` 첨부 여부, 해시, 묶음 안 버전이 태그와 같은지(`check_release_assets.py`, #85). 등록된 도구는 vulnerability, wcm-check.<br>첨부를 나중에 올렸거나 이미 게시된 Release는 Actions에서 태그를 넣어 수동 실행 |
 | [vulnerability.yml](../.github/workflows/vulnerability.yml) | `vulnerability/**` 변경(`.md`는 제외하되 회귀 테스트가 읽는 `vulnerability/docs/items.md`는 포함) | 문법·정적 분석·회귀 테스트와 실제 서버 환경 시험(회귀 테스트·왕복·항목별 독립 검증·SNMP, 4개 작업이 동시에 돎).<br>내용은 [운영 참고](../vulnerability/docs/operations.md#운영-참고) 참고 |
@@ -77,6 +77,7 @@ flowchart LR
 - 도구마다 무엇을 적는지는 그 도구 README의 "변경 이력" 절에 한 줄로 둠.
 - 공통 변경 커밋은 `docs:`·`ci:`·`chore:`로 쓰고, 이슈에는 `도구:공통` 라벨을 붙여 `gh issue list --label 도구:공통 --state all`로 모아 봄.
 - 릴리즈된 `[X.Y.Z]` 섹션은 고치지 않음. 새 항목은 `[Unreleased]`에만 적음([문서 작성 규칙](writing.md#변경-이력과-이슈-글)).
+  - CI가 도구 폴더마다 이 규칙을 자동으로 검사함. 도구 폴더 이름과 태그 접두사(`<도구>-vX.Y.Z`)가 같아야 함.
 
 ## 릴리즈
 

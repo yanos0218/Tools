@@ -3,18 +3,27 @@
 
 가장 최근 태그 시점의 `## [X.Y.Z]` 섹션이 현재 파일에서 같은 내용이어야 한다.
 `## [Unreleased]`는 비교하지 않는다. 태그가 없으면 건너뛴다.
+
+검사 대상은 저장소 최상위 도구 폴더의 `<폴더>/CHANGELOG.md`를 자동으로 찾는다(#101).
+태그는 `<폴더>-v*`이며 도구 폴더 이름과 태그 접두사가 같다고 가정한다(docs/workflow.md 태그 규칙).
 """
 import re
 import subprocess
 import sys
 
-# (CHANGELOG 경로, 태그 패턴)
-TARGETS = [("vulnerability/CHANGELOG.md", "vulnerability-v*"), ("wcm-check/CHANGELOG.md", "wcm-check-v*")]
-
 
 def git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    r = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout
+
+
+def discover_targets():
+    """(CHANGELOG 경로, 태그 패턴) 목록. 추적 중인 `<폴더>/CHANGELOG.md`(최상위 폴더만)에서 만든다."""
+    rc, out = git("ls-files", "-z", "--", "*/CHANGELOG.md")
+    if rc != 0:
+        return None
+    paths = sorted(p for p in out.split("\0") if p and p.count("/") == 1)
+    return [(p, f"{p.split('/')[0]}-v*") for p in paths]
 
 
 def released_sections(text):
@@ -28,8 +37,15 @@ def released_sections(text):
 
 
 def main():
+    targets = discover_targets()
+    if targets is None:
+        print("오류: git ls-files 실행 실패(git 저장소 안에서 실행할 것)")
+        return 1
+    if not targets:
+        print("확인할 대상 없음: 최상위 도구 폴더의 CHANGELOG.md가 없음")
+        return 0
     bad = 0
-    for path, pattern in TARGETS:
+    for path, pattern in targets:
         rc, out = git("tag", "--list", pattern, "--sort=-v:refname")
         tags = out.split()
         if rc != 0 or not tags:
