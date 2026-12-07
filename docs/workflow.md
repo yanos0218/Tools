@@ -21,10 +21,11 @@ flowchart LR
 | 워크플로 | 실행 조건(경로) | 검사 내용 |
 | --- | --- | --- |
 | [docs.yml](../.github/workflows/docs.yml) | `**/*.md`, `.markdownlint.jsonc` 변경 | 저장소 전체 markdownlint, 상대 링크 검사, 릴리즈된 CHANGELOG 섹션 불변 검사 |
+| [wcm-check.yml](../.github/workflows/wcm-check.yml) | `wcm-check/**` 변경(`.md`는 제외) | PowerShell 구문 검사, UTF-8 BOM 검사, 런처 참조 검사. 러너는 `windows-latest`.<br>서비스를 고치는 실제 동작은 시험하지 않음 |
 | [release-check.yml](../.github/workflows/release-check.yml) | Release 게시(`published`), 수동 실행 | 배포 묶음·`SHA256SUMS` 첨부 여부, 해시, 묶음 안 버전이 태그와 같은지(`check_release_assets.py`, #85).<br>첨부를 나중에 올렸거나 이미 게시된 Release는 Actions에서 태그를 넣어 수동 실행 |
 | [vulnerability.yml](../.github/workflows/vulnerability.yml) | `vulnerability/**` 변경(`.md`는 제외하되 회귀 테스트가 읽는 `vulnerability/docs/items.md`는 포함) | 문법·정적 분석·회귀 테스트와 실제 서버 환경 시험(회귀 테스트·왕복·항목별 독립 검증·SNMP, 4개 작업이 동시에 돎).<br>내용은 [운영 참고](../vulnerability/docs/operations.md#운영-참고) 참고 |
 
-- 러너는 모두 `ubuntu-24.04`. 대상 서버와 같은 환경임.
+- 러너는 대상 환경과 맞춤. vulnerability는 `ubuntu-24.04`(대상 서버와 같은 환경), wcm-check는 `windows-latest`.
 - push는 `main`만, 브랜치 작업은 PR 이벤트로만 실행함.
 - 워크플로마다 `concurrency`, `timeout-minutes`, 경로 필터를 둠. 비공개 저장소의 월 2,000분 한도를 지키기 위함.
 - 도구별 워크플로는 해당 폴더가 바뀔 때만 돎. 도구가 늘어도 서로의 검사에 영향이 없음.

@@ -8,7 +8,10 @@
 
 - [wcm-check/](wcm-check/README.md) 추가
   - Windows 11의 Windows Connection Manager 서비스 진단·복구 스크립트. 루트 README 도구 목록에 한 줄을 더함.
-  - Windows 전용이라 도구 워크플로와 `tests/`는 아직 없음. 도구별 이력은 [wcm-check/CHANGELOG.md](wcm-check/CHANGELOG.md) 참고.
+  - 도구별 이력은 [wcm-check/CHANGELOG.md](wcm-check/CHANGELOG.md) 참고.
+- 워크플로 [wcm-check.yml](.github/workflows/wcm-check.yml) 추가
+  - `wcm-check/` 변경 시 `windows-latest` 러너에서 PowerShell 구문, UTF-8 BOM, 런처 참조를 검사함. `.md`만 바뀐 커밋은 돌지 않음.
+  - [작업 흐름](docs/workflow.md#ci-구조)의 CI 표에도 한 줄을 더함.
 - Release 첨부 확인 워크플로 [release-check.yml](.github/workflows/release-check.yml) 추가([.github/scripts/check_release_assets.py](.github/scripts/check_release_assets.py), #85)
   - Release가 게시되면 `<도구>-X.Y.Z.tar.gz`와 `SHA256SUMS`가 있는지, 해시가 맞는지, 묶음 안 버전이 태그와 같은지 확인함.
   - 첨부를 늦게 올린 경우를 위해 몇 번 다시 확인하고, 이미 게시된 Release는 Actions에서 태그를 넣어 수동 실행할 수 있음.

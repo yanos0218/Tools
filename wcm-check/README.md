@@ -75,7 +75,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\wcm-check.ps1
 
 ## 검증 상태
 
-- 테스트와 CI 워크플로는 없음. Windows 11 전용이라 이 저장소의 CI(`ubuntu-24.04`)로 검사할 수 없음.
+- CI는 [wcm-check.yml](../.github/workflows/wcm-check.yml)이 구문, UTF-8 BOM, 런처 참조만 검사함(`windows-latest`).
+  - 서비스를 고치는 실제 동작은 CI에서 시험하지 않음. `tests/`도 없음.
 - 2026-12-07 PowerShell 구문 검사 통과(오류 0건, 함수 54개)
 - 2026-12-07 사용자가 보고함(실행 날짜는 기록 없음)
   - 스크립트를 만들 때 정상 상태의 Windows 11 PC에서 메뉴 전체(진단·복구·백업 복원)를 직접 실행해 확인함.
