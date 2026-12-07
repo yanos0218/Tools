@@ -19,3 +19,5 @@
 
 - Windows Connection Manager(`Wcmsvc`) 진단·복구 스크립트 [wcm-check.ps1](wcm-check.ps1)과 실행용 런처 [wcm-check.cmd](wcm-check.cmd) 추가
   - 서비스 체인(`rpcss`, `nsiproxy`, `nsi`, `Wcmsvc`, `Ndisuio`, `nativewifip`, `WlanSvc`) 진단, 3단계 복구, 레지스트리 백업·복원 메뉴를 제공함.
+- 스크립트 버전 변수 `$ScriptVersion`을 추가하고 메뉴 제목에 표시함(`WCM 진단/복구 메뉴  v0.1.0`)
+  - 파일만 받아도 버전을 확인할 수 있음. 버전은 [wcm-check.ps1](wcm-check.ps1)에만 두고 런처 [wcm-check.cmd](wcm-check.cmd)에는 두지 않음.

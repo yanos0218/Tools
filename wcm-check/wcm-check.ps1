@@ -29,6 +29,9 @@ param()
 
 $ErrorActionPreference = 'Continue'
 
+# 이 스크립트의 버전. 릴리즈 때 CHANGELOG.md 의 버전과 함께 고친다. 메뉴 제목에 표시된다.
+$ScriptVersion = '0.1.0'
+
 # ---- 제한된 언어 모드(스마트 앱 컨트롤/WDAC 등) 검사: .NET 호출이 막히면 동작할 수 없음
 if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
     Write-Host '[FAIL] PowerShell 이 제한된 언어 모드(ConstrainedLanguage)로 실행 중입니다.' -ForegroundColor Red
@@ -652,7 +655,7 @@ function Get-BackupSets {
 }
 
 function Show-Menu {
-    Write-Section 'WCM 진단/복구 메뉴'
+    Write-Section ('WCM 진단/복구 메뉴  v' + $ScriptVersion)
     Write-Host '  1) 진단  (이상이 있으면 복구 여부를 물어봄)'
     Write-Host '  2) 복구  (서비스 설정부터 단계적으로 시도)'
     Write-Host '  3) 백업 복원  (백업 세트를 골라 복원)'

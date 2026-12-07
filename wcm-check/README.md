@@ -15,6 +15,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\wcm-check.ps1
 ```
 
 - 요구 환경은 Windows 11, PowerShell 5.1 이상임.
+- 버전은 메뉴 제목(`WCM 진단/복구 메뉴  v0.1.0`)이나 [wcm-check.ps1](wcm-check.ps1)의 `$ScriptVersion`에서 확인함.
 - 스마트 앱 컨트롤·WDAC 때문에 PowerShell이 제한된 언어 모드(ConstrainedLanguage)이면 실행되지 않고 대체 명령(`sc qc`, `net start`)을 안내함.
 
 ## 메뉴
