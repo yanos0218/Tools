@@ -96,6 +96,8 @@ Release에는 `wcm-check-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `wcm
 - 묶음 만들기
   - 런처 `wcm-check.cmd`는 윈도우 줄바꿈(CRLF)이어야 함. 루트 `.gitattributes`가 `.cmd`를 CRLF로 내려받게 하므로(#96) 묶기 전에 CRLF인지 확인함.
   - `SHA256SUMS`는 `sha256sum` 형식(`<해시>  <파일명>`)으로 씀.
+  - Release를 게시하면 release-check가 zip·`SHA256SUMS`의 존재와 해시, zip 안 [wcm-check.ps1](wcm-check.ps1)의 `$ScriptVersion`이 태그와 같은지 확인함(#99).
+    - 검사가 `$ScriptVersion = '<버전>'` 한 줄을 읽으므로 이 형식을 유지함.
 
 ## 변경 이력
 

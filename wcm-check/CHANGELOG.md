@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Release 첨부 확인(release-check)이 wcm-check를 검사하게 함(#99)
+  - 이전에는 등록되지 않은 도구라 검사 없이 "건너뜀"으로 끝났음. 이제 zip·`SHA256SUMS`의 존재와 해시, zip 안 `$ScriptVersion`이 태그와 같은지 확인함.
+
 ### Fixed
 
 - 저장소에서 받은 `wcm-check.cmd`가 LF 줄바꿈이던 문제를 고침(#96)

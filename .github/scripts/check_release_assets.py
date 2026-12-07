@@ -2,9 +2,10 @@
 """Release 첨부 확인(#85).
 
 태그 `<도구>-vX.Y.Z`의 Release에 아래가 모두 있고 서로 맞는지 확인한다.
-  - `<도구>-X.Y.Z.tar.gz`와 `SHA256SUMS`가 첨부돼 있음
+  - `<도구>-X.Y.Z.<확장자>`(도구마다 tar.gz 또는 zip)와 `SHA256SUMS`가 첨부돼 있음
   - `SHA256SUMS`의 해시가 묶음의 실제 해시와 같음
   - 묶음 안 버전 파일의 버전이 태그 버전과 같음
+등록되지 않은 도구의 태그는 검사하지 않고 경고(::warning::)로 알린다(#99).
 
 사용법
   check_release_assets.py <태그>             # gh 로 Release 첨부를 받아 확인(첨부가 늦으면 다시 시도)
@@ -18,19 +19,38 @@ import sys
 import tarfile
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
-# 도구 이름 → (묶음 안 버전 파일, 버전을 읽는 정규식). 도구가 늘면 한 줄 추가
+# 도구 이름 → (묶음 확장자, 묶음 안 버전 파일, 버전을 읽는 정규식). 도구가 늘면 한 줄 추가
 TOOLS = {
-    "vulnerability": ("vulnerability/vuln_hardening.sh", r'^SCRIPT_VERSION="([^ "]+)'),
+    "vulnerability": ("tar.gz", "vulnerability/vuln_hardening.sh", r'^SCRIPT_VERSION="([^ "]+)'),
+    "wcm-check": ("zip", "wcm-check/wcm-check.ps1", r"^\$ScriptVersion\s*=\s*'([^']+)'"),
 }
 TAG_RE = re.compile(r"^(?P<tool>[a-z0-9-]+)-v(?P<ver>\d+\.\d+\.\d+)$")
+
+
+def read_member(path, ext, member):
+    """묶음에서 파일 하나의 본문을 읽는다. 위험한 경로가 있으면 ValueError."""
+    if ext == "zip":
+        with zipfile.ZipFile(path) as zf:
+            for n in zf.namelist():
+                if n.startswith(("/", "..")) or "/../" in n:
+                    raise ValueError(f"묶음에 위험한 경로가 있음: {n}")
+            return zf.read(member).decode("utf-8-sig", "replace")
+    with tarfile.open(path, "r:gz") as tf:
+        for m in tf.getmembers():
+            if m.name.startswith(("/", "..")) or "/../" in m.name:
+                raise ValueError(f"묶음에 위험한 경로가 있음: {m.name}")
+        f = tf.extractfile(member)
+        return f.read().decode("utf-8-sig", "replace") if f else ""
 
 
 def check_dir(folder, tool, ver):
     """폴더 안 첨부를 확인하고 오류 문장 목록을 돌려준다."""
     errors = []
-    tar_name, sums_name = f"{tool}-{ver}.tar.gz", "SHA256SUMS"
+    ext, version_file, pattern = TOOLS[tool]
+    tar_name, sums_name = f"{tool}-{ver}.{ext}", "SHA256SUMS"
     tar_path, sums_path = folder / tar_name, folder / sums_name
     for name, path in ((tar_name, tar_path), (sums_name, sums_path)):
         if not path.is_file():
@@ -49,16 +69,12 @@ def check_dir(folder, tool, ver):
     elif listed[tar_name] != actual:
         errors.append(f"해시 불일치: SHA256SUMS={listed[tar_name][:12]}… 실제={actual[:12]}…")
 
-    version_file, pattern = TOOLS[tool]
     try:
-        with tarfile.open(tar_path, "r:gz") as tf:
-            for m in tf.getmembers():
-                if m.name.startswith(("/", "..")) or "/../" in m.name:
-                    errors.append(f"묶음에 위험한 경로가 있음: {m.name}")
-                    return errors
-            member = tf.extractfile(version_file)
-            text = member.read().decode("utf-8", "replace") if member else ""
-    except (tarfile.TarError, KeyError, OSError) as e:
+        text = read_member(tar_path, ext, version_file)
+    except ValueError as e:
+        errors.append(str(e))
+        return errors
+    except (tarfile.TarError, zipfile.BadZipFile, KeyError, OSError) as e:
         errors.append(f"묶음에서 {version_file}을 읽지 못함: {e}")
         return errors
     m = re.search(pattern, text, re.M)
@@ -86,8 +102,12 @@ def main():
     a = ap.parse_args()
 
     m = TAG_RE.match(a.tag)
-    if not m or m["tool"] not in TOOLS:
-        print(f"건너뜀: 태그 {a.tag}는 확인 대상 형식(<도구>-vX.Y.Z)이 아님")
+    if not m:
+        print(f"건너뜀: 태그 {a.tag}는 <도구>-vX.Y.Z 형식이 아님")
+        return 0
+    if m["tool"] not in TOOLS:
+        # 통과처럼 보이지 않게 경고로 남긴다(#99). 새 도구의 Release는 TOOLS에 등록해야 검사된다.
+        print(f"::warning::{a.tag}는 검사하지 않음: 도구 {m['tool']}가 check_release_assets.py의 TOOLS에 등록돼 있지 않음")
         return 0
     tool, ver = m["tool"], m["ver"]
 
@@ -110,7 +130,7 @@ def main():
             print(f"  - {e}")
         print("첨부를 올린 뒤 Actions의 release-check에서 'Run workflow'로 이 태그를 다시 확인할 것")
         return 1
-    print(f"확인: {a.tag} 첨부 2개, 해시, 묶음 안 버전({ver}) 모두 일치")
+    print(f"확인: {a.tag} 첨부 2개({TOOLS[tool][0]} 묶음, SHA256SUMS), 해시, 묶음 안 버전({ver}) 모두 일치")
     return 0
 
 
