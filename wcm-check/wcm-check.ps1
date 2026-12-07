@@ -197,6 +197,19 @@ function Test-PendingFileRename {
     }
 }
 
+function Test-EventDataInChain([string[]]$Data, [string[]]$Names) {
+    # 이벤트의 EventData 값 중 하나가 체인 서비스 이름/표시 이름과 '정확히' 같으면 $true.
+    # 메시지 문장에서 부분 일치로 찾으면 짧은 이름(nsi)이 Extensible, Licensing 같은 단어에도 걸린다.
+    foreach ($v in @($Data)) {
+        if ([string]::IsNullOrWhiteSpace($v)) { continue }
+        $x = $v.Trim()
+        foreach ($n in @($Names)) {
+            if ($x -ieq $n) { return $true }
+        }
+    }
+    return $false
+}
+
 function Get-ChainEvents([datetime]$Since) {
     # 체인 서비스와 관련된 SCM 오류 이벤트 (Since 이후)
     $names = @()
@@ -205,7 +218,7 @@ function Get-ChainEvents([datetime]$Since) {
         $info = Get-SvcInfo $t.Name
         if ($info -and $info.DisplayName) { $names += $info.DisplayName }
     }
-    $pattern = ($names | Where-Object { $_ } | ForEach-Object { [regex]::Escape($_) }) -join '|'
+    $names = @($names | Where-Object { $_ })
     $events = $null
     try {
         $events = Get-WinEvent -FilterHashtable @{
@@ -218,7 +231,7 @@ function Get-ChainEvents([datetime]$Since) {
         $events = $null
     }
     if (-not $events) { return @() }
-    return @($events | Where-Object { $_.Message -match $pattern })
+    return @($events | Where-Object { Test-EventDataInChain -Data @(Get-EventData $_) -Names $names })
 }
 
 function Get-Assessment([int]$EventCount) {
