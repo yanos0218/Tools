@@ -9,6 +9,10 @@
 - [wcm-check/](wcm-check/README.md) 추가
   - Windows 11의 Windows Connection Manager 서비스 진단·복구 스크립트. 루트 README 도구 목록에 한 줄을 더함.
   - 도구별 이력은 [wcm-check/CHANGELOG.md](wcm-check/CHANGELOG.md) 참고.
+- [netmon/](netmon/README.md) 추가
+  - Windows 단말의 TCP 연결 시도 실시간 모니터링·실패 원인 기록 스크립트. 루트 README 도구 목록에 한 줄을 더함.
+  - 아직 릴리즈 전이고 CI 워크플로는 없음.
+  - 도구별 이력은 [netmon/CHANGELOG.md](netmon/CHANGELOG.md) 참고.
 - 워크플로 [wcm-check.yml](.github/workflows/wcm-check.yml) 추가
   - `wcm-check/` 변경 시 `windows-latest` 러너에서 PowerShell 구문, UTF-8 BOM, 런처 참조를 검사함. `.md`만 바뀐 커밋은 돌지 않음.
   - [작업 흐름](docs/workflow.md#ci-구조)의 CI 표에도 한 줄을 더함.
