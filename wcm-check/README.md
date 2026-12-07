@@ -98,6 +98,7 @@ Release에는 `wcm-check-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `wcm
   - `SHA256SUMS`는 `sha256sum` 형식(`<해시>  <파일명>`)으로 씀.
   - Release를 게시하면 release-check가 zip·`SHA256SUMS`의 존재와 해시, zip 안 [wcm-check.ps1](wcm-check.ps1)의 `$ScriptVersion`이 태그와 같은지 확인함(#99).
     - 검사가 `$ScriptVersion = '<버전>'` 한 줄을 읽으므로 이 형식을 유지함.
+  - zip 항목 이름의 구분자는 `/`여야 함(zip 규격). v0.1.0 묶음은 `\`(백슬래시)로 만들어져 리눅스·맥에서 풀면 이름이 깨지며, release-check가 이를 경고함(#99).
 
 ## 변경 이력
 

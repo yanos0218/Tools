@@ -34,10 +34,17 @@ def read_member(path, ext, member):
     """묶음에서 파일 하나의 본문을 읽는다. 위험한 경로가 있으면 ValueError."""
     if ext == "zip":
         with zipfile.ZipFile(path) as zf:
-            for n in zf.namelist():
+            # Windows에서 만든 zip은 항목 이름 구분자가 \(백슬래시)일 수 있다(wcm-check v0.1.0이 그랬음, #99).
+            # 윈도우의 파이썬은 읽을 때 /로 바꿔 주지만 리눅스(CI)는 그대로라 직접 맞춰 찾는다.
+            names = {n.replace("\\", "/"): n for n in zf.namelist()}
+            for n in names:
                 if n.startswith(("/", "..")) or "/../" in n:
                     raise ValueError(f"묶음에 위험한 경로가 있음: {n}")
-            return zf.read(member).decode("utf-8-sig", "replace")
+            if any("\\" in raw for raw in names.values()):
+                print(f"::warning::{Path(path).name}의 항목 이름 구분자가 \\(백슬래시)임. zip 규격은 /라서 리눅스·맥에서 풀면 이름이 깨짐")
+            if member not in names:
+                raise KeyError(member)
+            return zf.read(names[member]).decode("utf-8-sig", "replace")
     with tarfile.open(path, "r:gz") as tf:
         for m in tf.getmembers():
             if m.name.startswith(("/", "..")) or "/../" in m.name:
