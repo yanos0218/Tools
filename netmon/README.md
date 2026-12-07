@@ -95,7 +95,7 @@ Windows 단말에서 나가는 TCP 연결 시도를 실시간으로 지켜보고
 
 ## 릴리즈 묶음
 
-Release에는 `netmon-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `netmon` 폴더 하나가 들어 있고 [netmon.ps1](netmon.ps1), [netmon.cmd](netmon.cmd), README, CHANGELOG가 있음. 아직 릴리즈된 적은 없음(#103).
+Release에는 `netmon-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `netmon` 폴더 하나가 들어 있고 [netmon.ps1](netmon.ps1), [netmon.cmd](netmon.cmd), README, CHANGELOG가 있음.
 
 - 받아 쓰기
   - zip을 풀어 `netmon.cmd`를 더블클릭하거나 터미널에서 실행함. 두 파일이 같은 폴더에 있어야 함.

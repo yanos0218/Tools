@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
 ### Added
 
 - 단말의 TCP 연결 시도 모니터링 스크립트 [netmon.ps1](netmon.ps1)과 실행용 런처 [netmon.cmd](netmon.cmd) 추가
