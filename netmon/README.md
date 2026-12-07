@@ -87,7 +87,8 @@ Windows 단말에서 나가는 TCP 연결 시도를 실시간으로 지켜보고
 
 ## 검증 상태
 
-- CI 워크플로와 `tests/`는 없음.
+- CI는 [netmon.yml](../.github/workflows/netmon.yml)이 `netmon/` 변경 시 `windows-latest`에서 UTF-8 BOM, PowerShell 구문, 런처 참조만 검사함.
+  - 실제 모니터링과 `-FirewallAudit`, `-Pktmon` 동작은 CI에서 시험하지 않음. `tests/`도 없음.
 - 2026-12-07 PowerShell 구문 검사 통과(오류 0건)
 - 2026-12-07 `netmon.cmd -Help` 실행으로 도움말 출력 확인
 - 실제 모니터링, `-FirewallAudit`, `-Pktmon` 동작은 미검증임.

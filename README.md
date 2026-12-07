@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | [vulnerability/](vulnerability/README.md) | 보안 | Linux 서버 보안 취약점 점검·조치·원복 스크립트 | Ubuntu 24.04, root | 7.1.0 | [vulnerability.yml](.github/workflows/vulnerability.yml) |
 | [wcm-check/](wcm-check/README.md) | 운영 | Windows Connection Manager(Wcmsvc) 서비스 진단·복구 스크립트 | Windows 11, 관리자 | 0.1.0 | [wcm-check.yml](.github/workflows/wcm-check.yml) |
-| [netmon/](netmon/README.md) | 운영 | 단말의 TCP 연결 시도 실시간 모니터링·실패 원인 기록 스크립트 | Windows, 관리자(진단 옵션만) | 미릴리즈 | 없음(CI 미구성) |
+| [netmon/](netmon/README.md) | 운영 | 단말의 TCP 연결 시도 실시간 모니터링·실패 원인 기록 스크립트 | Windows, 관리자(진단 옵션만) | 미릴리즈 | [netmon.yml](.github/workflows/netmon.yml) |
 
 새 도구는 이 표에 한 줄을 추가함. 절차는 [작업 흐름](docs/workflow.md#새-도구-추가-절차) 참고.
 

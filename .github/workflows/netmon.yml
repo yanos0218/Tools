@@ -1,0 +1,70 @@
+name: netmon
+
+# netmon/ 도구(Windows 단말 TCP 연결 시도 모니터링 PowerShell 스크립트) 검사: 구문과 인코딩.
+# 실제 모니터링과 방화벽 감사·pktmon 진단은 러너에서 시험하지 않는다(관리자 권한과 시스템 설정 변경이 필요함). 구문과 파일 형식만 본다.
+# 대상이 Windows라 windows-latest 러너에서 돌린다. 이 도구 폴더나 이 파일이 바뀔 때만 실행한다(Actions 분 절약).
+# 문서(.md)만 바뀐 경우는 docs 워크플로가 맡으므로 실행하지 않는다.
+# wcm-check.yml과 같은 구성이다. 두 파일이 거의 같지만 도구가 둘뿐이라 재사용 워크플로로 묶지 않고 복사해 둔다(#100).
+# run 블록 안에는 한글을 쓰지 않는다(Windows PowerShell 5.1이 BOM 없는 UTF-8 임시 파일을 ANSI로 읽어 구문 오류가 남, #93).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'netmon/**'
+      - '!netmon/**/*.md'
+      - '.github/workflows/netmon.yml'
+  pull_request:
+    paths:
+      - 'netmon/**'
+      - '!netmon/**/*.md'
+      - '.github/workflows/netmon.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 구문·인코딩 검사
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # 한글이 들어 있어 BOM(UTF-8 서명)이 없으면 Windows PowerShell 5.1에서 글자가 깨진다.
+      - name: 인코딩 검사 (UTF-8 BOM)
+        shell: powershell
+        run: |
+          $bytes = [IO.File]::ReadAllBytes('netmon/netmon.ps1')
+          Write-Host ('first 3 bytes: ' + (($bytes[0..2] | ForEach-Object { $_.ToString('X2') }) -join ' '))
+          if (-not ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)) {
+            Write-Error 'netmon.ps1 has no UTF-8 BOM'
+            exit 1
+          }
+
+      - name: 구문 검사 (PowerShell 파서)
+        shell: powershell
+        run: |
+          Write-Host ('PowerShell ' + $PSVersionTable.PSVersion)
+          $errors = $null
+          $tokens = $null
+          $ast = [Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'netmon/netmon.ps1'), [ref]$tokens, [ref]$errors)
+          $funcs = @($ast.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] }, $true)).Count
+          Write-Host ('parse errors: {0}, functions: {1}' -f @($errors).Count, $funcs)
+          if (@($errors).Count -gt 0) {
+            $errors | ForEach-Object { Write-Host ('{0}:{1} {2}' -f $_.Extent.File, $_.Extent.StartLineNumber, $_.Message) }
+            exit 1
+          }
+          if ($funcs -eq 0) {
+            Write-Error 'functions=0: the parse check did not work'
+            exit 1
+          }
+
+      # 런처가 가리키는 스크립트가 실제로 있는지(이름을 바꿀 때 빠뜨리기 쉬움)
+      - name: 런처 참조 검사
+        shell: powershell
+        run: |
+          $cmd = Get-Content 'netmon/netmon.cmd' -Raw
+          if ($cmd -notmatch 'netmon\.ps1') { Write-Error 'netmon.cmd does not point to netmon.ps1'; exit 1 }
+          if (-not (Test-Path 'netmon/netmon.ps1')) { Write-Error 'netmon.ps1 is missing'; exit 1 }
+          Write-Host 'launcher reference ok'
