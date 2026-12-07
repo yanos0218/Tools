@@ -94,7 +94,7 @@ Release에는 `wcm-check-<버전>.zip`과 `SHA256SUMS`를 올림. zip에는 `wcm
 - 받아 쓰기
   - zip을 풀어 `wcm-check.cmd`를 더블클릭함. 두 파일이 같은 폴더에 있어야 함.
 - 묶음 만들기
-  - 런처 `wcm-check.cmd`는 윈도우 줄바꿈(CRLF)으로 바꿔 넣음. 저장소의 파일은 LF로 고정돼 있음.
+  - 런처 `wcm-check.cmd`는 윈도우 줄바꿈(CRLF)이어야 함. 루트 `.gitattributes`가 `.cmd`를 CRLF로 내려받게 하므로(#96) 묶기 전에 CRLF인지 확인함.
   - `SHA256SUMS`는 `sha256sum` 형식(`<해시>  <파일명>`)으로 씀.
 
 ## 변경 이력

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 저장소에서 받은 `wcm-check.cmd`가 LF 줄바꿈이던 문제를 고침(#96)
+  - 루트 `.gitattributes`에 `*.cmd text eol=crlf`를 더해 clone·소스 zip으로 받아도 CRLF로 내려받음. Release zip은 처음부터 CRLF였음.
+
 ## [0.1.0] - 2026-12-07
 
 ### Changed

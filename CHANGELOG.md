@@ -18,6 +18,7 @@
 
 - 저장소 루트에 [.gitattributes](.gitattributes) 추가(#82)
   - `* text=auto eol=lf`로 줄바꿈을 LF로 고정함. 윈도우(`core.autocrlf=true`)에서 받아도 작업 폴더가 CRLF가 되지 않음.
+  - `*.cmd text eol=crlf`를 더해 윈도우 배치 파일만 CRLF로 내려받게 함(#96). 저장소에는 LF로 기록됨.
 - [docs/writing.md](docs/writing.md) 신설(#56)
   - 개인 설정에만 있던 문서 작성 규칙(음슴체, 목록 줄바꿈, `#N` 뒤 조사, 변경 이력)을 저장소에 둠.
   - 자동 검사가 CI에서 되는 것과 개인 훅에서만 되는 것을 구분해 적음.
